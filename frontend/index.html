@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudPulse | Edge Infrastructure & FinOps Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Environment Ribbon -->
+  <div class="env-ribbon" id="envRibbon">
+    <span>ACTIVE ENVIRONMENT: <strong id="envName">{{ENV}}</strong></span>
+    <span>RELEASE: <strong id="releaseTag">v1.0.0</strong></span>
+    <span>BUILD SHA: <strong id="commitSha">{{COMMIT_SHA}}</strong></span>
+  </div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="logo">⚡ Cloud<span>Pulse</span></div>
+      <nav class="nav-links">
+        <a href="#features">Architecture</a>
+        <a href="#calculator">Edge Simulator</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a href="#calculator" class="btn btn-primary">Test Edge Latency</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <div class="pill">Multi-Region Edge Delivery • Zero-Trust S3 OAC</div>
+        <h1>Deploy Static Apps at <span class="gradient-text">Global Edge Speed</span></h1>
+        <p>
+          Automated CI/CD pipelines powered by Terraform, GitHub Actions OIDC, private Amazon S3 storage, and CloudFront CDN invalidation.
+        </p>
+        <div class="hero-actions">
+          <a href="#pricing" class="btn btn-primary">Explore Plans</a>
+          <button id="pingBtn" class="btn btn-outline">Run Live Edge Check</button>
+        </div>
+        <div class="live-status" id="pingResult">Click "Run Live Edge Check" to test CDN response</div>
+      </div>
+
+      <div class="hero-card">
+        <div class="terminal-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+          <span class="terminal-title">pipeline-telemetry.json</span>
+        </div>
+        <pre class="terminal-body" id="telemetryBox">{
+  "environment": "{{ENV}}",
+  "origin_security": "S3 Private + CloudFront OAC",
+  "auth_method": "GitHub OIDC (Keyless STS)",
+  "tls_protocol": "TLSv1.3 (HTTPS Enforced)",
+  "cache_status": "HIT from CloudFront Edge",
+  "version": "v1.0.0"
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid -->
+  <section id="features" class="section">
+    <div class="container">
+      <h2 class="section-title">Enterprise Cloud Architecture</h2>
+      <p class="section-subtitle">Every layer provisioned via Terraform Infrastructure-as-Code</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon">🔒</div>
+          <h3>Private S3 + OAC</h3>
+          <p>Public bucket access is completely blocked. Only signed SigV4 requests from CloudFront can fetch objects.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🚀</div>
+          <h3>Automated Cache Purge</h3>
+          <p>Every push triggers an atomic S3 sync followed by an instant CloudFront invalidation across edge nodes.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🛡️</div>
+          <h3>Keyless OIDC Auth</h3>
+          <p>Zero long-lived AWS credentials stored in GitHub. Short-lived IAM tokens are issued per workflow run.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Cost & Latency Simulator -->
+  <section id="calculator" class="section alt-bg">
+    <div class="container">
+      <h2 class="section-title">Interactive Edge Traffic Estimator</h2>
+      <p class="section-subtitle">Slide to estimate monthly CloudFront data transfer & cache hit savings</p>
+      <div class="calc-box">
+        <label for="trafficSlider">Monthly Visitors: <strong id="visitorCount">250,000</strong></label>
+        <input type="range" id="trafficSlider" min="10000" max="2000000" step="10000" value="250000" />
+        <div class="calc-stats">
+          <div class="stat">
+            <span>Est. Bandwidth</span>
+            <strong id="bandwidthVal">375 GB</strong>
+          </div>
+          <div class="stat">
+            <span>Cache Hit Ratio</span>
+            <strong>96.4%</strong>
+          </div>
+          <div class="stat">
+            <span>Est. AWS Cost</span>
+            <strong id="costVal">$18.40 / mo</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="section">
+    <div class="container">
+      <h2 class="section-title">Transparent Infrastructure Tiers</h2>
+      <div class="billing-toggle">
+        <span>Monthly</span>
+        <label class="switch">
+          <input type="checkbox" id="billingSwitch" />
+          <span class="slider"></span>
+        </label>
+        <span>Annual <small>(Save 20%)</small></span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card price-card">
+          <h3>Starter</h3>
+          <div class="price">$<span class="amount" data-monthly="19" data-annual="15">19</span><span>/mo</span></div>
+          <ul>
+            <li>2 Environments (Dev & Prod)</li>
+            <li>100 GB CloudFront Bandwidth</li>
+            <li>Automated SSL Certificate</li>
+          </ul>
+          <button class="btn btn-outline full-width">Select Starter</button>
+        </div>
+        <div class="card price-card featured">
+          <div class="popular">Most Popular</div>
+          <h3>Growth</h3>
+          <div class="price">$<span class="amount" data-monthly="49" data-annual="39">49</span><span>/mo</span></div>
+          <ul>
+            <li>Unlimited Preview Branches</li>
+            <li>1 TB Global Edge Bandwidth</li>
+            <li>OAC Security + WAF Ready</li>
+          </ul>
+          <button class="btn btn-primary full-width">Select Growth</button>
+        </div>
+        <div class="card price-card">
+          <h3>Enterprise</h3>
+          <div class="price">$<span class="amount" data-monthly="129" data-annual="103">129</span><span>/mo</span></div>
+          <ul>
+            <li>Multi-Region Failover</li>
+            <li>Custom Lambda@Edge Rules</li>
+            <li>24/7 SLA Support</li>
+          </ul>
+          <button class="btn btn-outline full-width">Contact Sales</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>© 2026 CloudPulse Infrastructure Demo • Provisioned with Terraform</p>
+      <p>Environment: <strong>{{ENV}}</strong> | Deployed at: <strong>{{DEPLOY_TIME}}</strong></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

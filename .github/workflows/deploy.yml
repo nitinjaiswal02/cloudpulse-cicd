@@ -1,0 +1,98 @@
+name: Multi-Environment S3 Static Website CI/CD
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-artifact:
+    name: Build & Stamp Environment Metadata
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Validate Frontend Files
+        run: |
+          test -f frontend/index.html
+          test -f frontend/style.css
+          test -f frontend/app.js
+
+      - name: Inject Environment & Commit Metadata
+        run: |
+          mkdir -p dist
+          cp -r frontend/* dist/
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          DEPLOY_TIME=$(date -u +"%Y-%m-%d %H:%M UTC")
+
+          if [ "${{ github.ref_name }}" == "main" ]; then
+            ENV_LABEL="PRODUCTION"
+          else
+            ENV_LABEL="DEVELOPMENT"
+          fi
+
+          sed -i "s/{{ENV}}/$ENV_LABEL/g" dist/index.html
+          sed -i "s/{{COMMIT_SHA}}/$SHORT_SHA/g" dist/index.html
+          sed -i "s/{{DEPLOY_TIME}}/$DEPLOY_TIME/g" dist/index.html
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: dist/
+
+  deploy-dev:
+    name: Deploy to DEV Environment
+    needs: build-artifact
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist/
+
+      - name: Assume AWS IAM Role via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Sync to Dev S3 Bucket
+        run: |
+          aws s3 sync dist/ s3://${{ vars.S3_BUCKET }} \
+            --delete \
+            --cache-control "no-cache, no-store, must-revalidate"
+
+  deploy-prod:
+    name: Deploy to PROD Environment
+    needs: build-artifact
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist/
+
+      - name: Assume AWS IAM Role via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Sync to Prod S3 Bucket
+        run: |
+          aws s3 sync dist/ s3://${{ vars.S3_BUCKET }} \
+            --delete \
+            --cache-control "no-cache, no-store, must-revalidate"
