@@ -72,6 +72,10 @@ Manual website uploads are prone to human error, stale browser caches, and accid
 │  • Live Staging Endpoint (HTTP)  │ │  • Live Production Endpoint (HTTP) │
 └──────────────────────────────────┘ └────────────────────────────────────┘
 ```
+---
+<img width="968" height="418" alt="image" src="https://github.com/user-attachments/assets/aa5dd5d2-09f2-4efe-bb44-50d6e01a7170" />
+
+---
 
 ---
 
